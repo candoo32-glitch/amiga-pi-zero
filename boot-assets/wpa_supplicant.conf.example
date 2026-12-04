@@ -1,0 +1,9 @@
+# Copy to wpa_supplicant.conf on the boot partition and set your Wi-Fi details.
+country=US
+
+network={
+	ssid="YOUR_WIFI_SSID"
+	psk="YOUR_WIFI_PASSWORD"
+	proto=WPA2
+	key_mgmt=WPA-PSK
+}

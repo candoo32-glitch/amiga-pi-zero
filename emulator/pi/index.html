@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Amiga A1200 Profile · 1080p</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111;color:#eee;font:16px system-ui,sans-serif;display:flex;min-height:100vh;align-items:flex-start;justify-content:center}
+main{width:min(100vw,1952px);padding:16px;margin-inline:auto}h1{font-size:1.25rem;margin:0 0 12px}.screen{position:relative;display:block;flex:none;width:min(100%,1920px,calc((100svh - 180px)*16/9));height:auto;aspect-ratio:16/9;max-width:1920px;background:#000;border:1px solid #444;overflow:hidden;margin-inline:auto}.video-viewport,.video-picture{position:absolute;inset:0;width:100%;height:100%;background:#000;overflow:hidden}.video-picture canvas{display:block;width:100%;height:100%;aspect-ratio:16/9;image-rendering:pixelated;touch-action:none;outline:none}.screen:fullscreen{width:min(100vw,177.778svh,1920px);height:auto;aspect-ratio:16/9;max-height:100svh}.touch-controls{position:absolute;inset:0;display:none;align-items:flex-end;justify-content:space-between;padding:4%;pointer-events:none}.touch-pad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:min(30%,150px);aspect-ratio:1;gap:3px;pointer-events:auto}.touch-pad button,.touch-fire button{padding:0;opacity:.42;background:#333;border:1px solid #aaa;border-radius:50%;font-size:1.4rem;touch-action:none;user-select:none;-webkit-user-select:none}.touch-pad [data-dir=up]{grid-area:1/2}.touch-pad [data-dir=left]{grid-area:2/1}.touch-pad [data-dir=right]{grid-area:2/3}.touch-pad [data-dir=down]{grid-area:3/2}.touch-fire{display:flex;align-items:flex-end;gap:10px;pointer-events:auto}.touch-fire button{width:min(17vw,76px);height:min(17vw,76px)}@media (pointer:coarse),(hover:none){.touch-controls{display:flex}}@media(max-width:600px){main{width:100vw;padding:8px}.screen{width:min(100%,calc((100svh - 180px)*16/9));aspect-ratio:16/9}footer{font-size:.75rem;gap:6px}}@supports(height:100dvh){.screen{width:min(100%,1920px,calc((100dvh - 180px)*16/9))}@media(max-width:600px){.screen{width:min(100%,calc((100dvh - 180px)*16/9))}}}
+section{margin-top:18px;padding:14px;border:1px solid #444;border-radius:10px;color:#bbb}section h2{font-size:1rem;color:#eee;margin:0 0 8px}section p{margin:8px 0}.disk-picker{display:grid;gap:8px;margin:12px 0}.disk-picker input,.disk-picker select{width:100%;min-height:44px;padding:9px;background:#222;color:#eee;border:1px solid #555;border-radius:6px}.disk-picker button{min-height:44px}input,select,section button{font:inherit}
+</style>
+<main><h1>Amiga A1200 · AGA / 030 · 1080p <span class="pill" id="state">connecting</span></h1>
+<div class="screen"><div class="video-viewport"><div class="video-picture"><canvas id="frame" width="320" height="544" tabindex="0" aria-label="Amiga display"></canvas><div class="touch-controls" aria-label="Touch game controls"><div class="touch-pad"><button data-dir="up" aria-label="Up">▲</button><button data-dir="left" aria-label="Left">◀</button><button data-dir="right" aria-label="Right">▶</button><button data-dir="down" aria-label="Down">▼</button></div><div class="touch-fire"><button data-fire="1" aria-label="Fire">A</button><button data-fire="2" aria-label="Second fire">B</button></div></div></div></div></div>
+<footer><span id="pad">Click the Amiga display for mouse capture; keyboard input is enabled.</span><span id="audio-status" role="status">Audio is included · tap, click, or press a key to start playback</span><button id="full">Full screen</button></footer>
+<section><h2>Network Kickstart ROM</h2><p>Configure an HTTP ROM on your LAN. Enter a LAN-DNS host name, an mDNS name ending in .local, or an IPv4 address, optional port, then the absolute path. The ROM must be 256 or 512 KiB. Example: amiga-assets.local:8081/roms/kick31.rom</p><form action="/kickstart-source" method="post"><input name="source" type="text" maxlength="254" placeholder="amiga-assets.local:8081/roms/kick31.rom" required><button type="submit">Save ROM source</button></form><p>Restart the emulator after saving. This uses plain HTTP on the trusted LAN.</p><h2>Games and Workbench disks on the configured ADF server</h2><p>Search the configured catalog of standard Amiga DD ADF images. Selecting a disk fetches it from the configured ADF server, verifies and inserts it, then immediately resets the emulated Amiga to boot from it.</p><div class="disk-picker"><label for="disk-search">Find a game or Workbench disk</label><input id="disk-search" type="search" autocomplete="off" placeholder="Type a title or path"><select id="disk-list" aria-label="ADF disk images"><option value="">Choose a disk image</option></select><button id="boot-disk" type="button" disabled>Retry selected disk boot</button><span id="disk-status" role="status">Selecting a disk starts its fetch; the Pi stays running while only the emulated Amiga resets.</span></div><details><summary>Custom ADF URL</summary><p>Configure a standard 901,120-byte ADF over HTTP. An SD:/DISK.adf takes precedence for this manual source.</p><form action="/disk-source" method="post"><input name="source" type="text" maxlength="254" placeholder="amiga-assets.local:8082/disk/Workbench/bootdisks/amiga-os-310-workbench.adf" required><button type="submit">Save ADF source</button></form></details><form action="/disk-eject" method="post"><button type="submit">Eject floppy</button></form><form action="/disk-reload" method="post"><button type="submit">Reload configured floppy</button></form><h2>Firmware update</h2><p>Upload a Circle kernel image to the inactive slot. The current confirmed firmware stays available for recovery.</p><form action="/update" method="post" enctype="multipart/form-data"><input type="file" name="firmware" accept=".img,.bin" required><button type="submit">Install trial update</button></form><p>After read-back verification, choose Restart to boot the trial. An unsuccessful trial restores the previous confirmed slot.</p><h2>Recovery bootloader update</h2><p>Upload a recovery kernel. The Pi's one-shot tryboot selects it; the current loader remains selected until the candidate mounts the SD card and promotes itself.</p><form action="/loader-update" method="post" enctype="multipart/form-data"><input type="file" name="firmware" accept=".img,.bin" required><button type="submit">Install recovery loader trial</button></form><p><a href="/startup.txt">Startup report</a></p></section></main>
+<script>
+const frame=document.querySelector('#frame'),context=frame.getContext('2d',{alpha:false}),sourceFrame=document.createElement('canvas');
+const FRAME_WIDTH=320,FRAME_HEIGHT=544;
+sourceFrame.width=FRAME_WIDTH;sourceFrame.height=FRAME_HEIGHT;
+const sourceContext=sourceFrame.getContext('2d',{alpha:false}),frameImage=sourceContext.createImageData(FRAME_WIDTH,FRAME_HEIGHT),state=document.querySelector('#state'),pad=document.querySelector('#pad');
+// Keep the browser canvas at half the CSS resolution. Safari and other mobile
+// browsers upscale this pixelated 960x540 backing store in the compositor,
+// avoiding a 2.07M-pixel software clear and redraw for every incoming frame.
+const OUTPUT_WIDTH=960,OUTPUT_HEIGHT=540;frame.width=OUTPUT_WIDTH;frame.height=OUTPUT_HEIGHT;context.imageSmoothingEnabled=false;
+let activeTop=0,activeHeight=FRAME_HEIGHT;
+function fitPictureSize(availableWidth,availableHeight,sourceWidth,sourceHeight){const scale=Math.min(availableWidth/sourceWidth,availableHeight/sourceHeight);return {width:Math.max(1,Math.floor(sourceWidth*scale)),height:Math.max(1,Math.floor(sourceHeight*scale))};}
+function amigaOutputRect(width,height){const size=fitPictureSize(width,height,4,3);return {x:Math.floor((width-size.width)/2),y:Math.floor((height-size.height)/2),width:size.width,height:size.height};}
+function setActiveViewport(top,height){
+ top=Math.max(0,Math.min(FRAME_HEIGHT,Math.floor(top)));height=Math.max(1,Math.min(FRAME_HEIGHT-top,Math.floor(height)));
+ if(top===activeTop&&height===activeHeight)return;
+ activeTop=top;activeHeight=height;frameNeedsPresent=true;presentDirty={x0:0,y0:0,x1:FRAME_WIDTH-1,y1:FRAME_HEIGHT-1};
+}
+function parseActiveRasterMetadata(view,flags){if(!(flags&8))return null;if(view.byteLength<28||view.getUint8(20)!==1)throw Error('unsupported raster metadata version');const top=view.getUint16(22,false),height=view.getUint16(24,false);if(height<1||top+height>FRAME_HEIGHT)throw Error('invalid raster bounds');return {top,height};}
+const diskSearch=document.querySelector('#disk-search'),diskList=document.querySelector('#disk-list'),bootDisk=document.querySelector('#boot-disk'),diskStatus=document.querySelector('#disk-status');let diskSearchTimer=0,diskSearchRequest=0;
+async function filterDiskList(){const request=++diskSearchRequest,query=diskSearch.value.trim();diskStatus.textContent='Searching disk catalog…';try{const response=await fetch('/disk-catalog.json?q='+encodeURIComponent(query),{cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);const hits=await response.json();if(request!==diskSearchRequest)return;diskList.replaceChildren(new Option('Choose a disk image',''));for(const item of hits)diskList.add(new Option(item.category+' — '+item.name+' ['+item.path+']',item.path));diskStatus.textContent=hits.length===0?'No matching ADF images.':(hits.length===100?'Showing up to 100 matches; refine the search.':hits.length+' matching disk images.');bootDisk.disabled=!diskList.value;}catch(error){if(request===diskSearchRequest)diskStatus.textContent='Disk list unavailable: '+error.message;}}
+diskSearch.addEventListener('input',()=>{clearTimeout(diskSearchTimer);diskSearchTimer=setTimeout(()=>void filterDiskList(),150);});void filterDiskList();
+function encodeADFPath(path){return path.split('/').map(encodeURIComponent).join('/');}
+let diskBootPending=false;
+async function watchDiskBoot(path){const deadline=Date.now()+180000;let loadStarted=false,finalMessage='Disk boot timed out; check the Pi startup report before retrying.';while(Date.now()<deadline){await delay(1000);try{const [adfResponse,startupResponse]=await Promise.all([fetch('/adf-status.txt',{cache:'no-store'}),fetch('/startup.txt',{cache:'no-store'})]);const adf=adfResponse.ok?await adfResponse.text():'';const startup=startupResponse.ok?await startupResponse.text():'';if(adf.includes('Starting floppy load'))loadStarted=true;if(loadStarted&&adf.includes('ADF fetched and mounted successfully')&&startup.includes('Selected network ADF loaded')){finalMessage='Amiga rebooted from '+path+'. Select another disk whenever you are ready.';break;}if(loadStarted&&(adf.includes('failed')||startup.includes('Selected ADF failed'))){finalMessage='Disk load failed for '+path+'. The floppy is ejected; you can choose another disk.';break;}}catch(_){} }diskStatus.textContent=finalMessage;diskSearch.disabled=false;diskList.disabled=false;bootDisk.disabled=!diskList.value;}
+async function bootSelectedDisk(){const path=diskList.value;if(!path||diskBootPending)return;diskBootPending=true;bootDisk.disabled=true;diskSearch.disabled=true;diskList.disabled=true;diskStatus.textContent='Fetching '+path+' from the configured ADF server; the Amiga will reset after the ADF is verified.';try{const source='amiga-assets.local:8082/disk/'+encodeADFPath(path);const response=await fetch('/disk-boot',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({source}).toString()});if(!response.ok)throw new Error('HTTP '+response.status);await response.text();diskStatus.textContent='ADF boot queued; waiting for fetch, verification and Amiga reset…';void watchDiskBoot(path);}catch(error){diskSearch.disabled=false;diskList.disabled=false;bootDisk.disabled=!diskList.value;diskStatus.textContent='Disk boot failed: '+error.message;}finally{diskBootPending=false;}}
+diskList.addEventListener('change',()=>{bootDisk.disabled=!diskList.value;if(diskList.value)void bootSelectedDisk();});bootDisk.addEventListener('click',()=>void bootSelectedDisk());
+let videoPacketsInWindow=0,videoPacketWindowStart=0,lastInput='',inputQueue=[],inputBusy=false,inputEpoch=0,retryTimer=0,padTimer=0;
+const pixels=new Uint8Array(FRAME_WIDTH*FRAME_HEIGHT),palettes=new Uint8Array(2048),rowField=new Uint8Array(FRAME_HEIGHT),rowPalettes=new Uint8Array(FRAME_HEIGHT*256*4);
+let paletteEntries=64;
+let rowPalettesValid=false;
+function streamPaletteCount(view){const count=view.getUint16(2,false)||64;if(count!==64&&count!==256)throw Error('unsupported palette size');return count;}
+function decodeRowPaletteEvents(bytes,offset,entries,basePalettes,fields,output){const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),baseBytes=entries*4;if(offset+2>bytes.length)throw Error('short row palette header');for(let y=0;y<FRAME_HEIGHT;y++){const src=(fields[y]&1)*baseBytes,dst=y*baseBytes;output.set(basePalettes.subarray(src,src+baseBytes),dst);}const events=view.getUint16(offset,false);offset+=2;for(let e=0;e<events;e++){if(offset+4>bytes.length)throw Error('short row palette event');const row=view.getUint16(offset,false),count=view.getUint16(offset+2,false);offset+=4;if(row>=FRAME_HEIGHT||count>entries||offset+count*5>bytes.length)throw Error('invalid row palette event');const dst=row*baseBytes;for(let i=0;i<count;i++){const index=bytes[offset++],at=dst+index*4;if(index>=entries)throw Error('row palette index out of range');output.set(bytes.subarray(offset,offset+4),at);offset+=4;}}return offset;}
+function hamDataValue(code,isHAM8){const value=code&(isHAM8?63:15);return isHAM8?(value<<2)|(value>>4):value*17;}
+let audioContext=null,audioBaseSample=null,audioBaseTime=0;
+const touchJoy={x:0,y:0,fire:0,fire2:0},touchDirections=new Set();
+function updateTouchDirection(){touchJoy.x=(touchDirections.has('right')?1:0)-(touchDirections.has('left')?1:0);touchJoy.y=(touchDirections.has('down')?1:0)-(touchDirections.has('up')?1:0);}
+document.querySelectorAll('.touch-pad button').forEach(button=>{
+ const direction=button.dataset.dir;
+ button.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();touchDirections.add(direction);updateTouchDirection();button.setPointerCapture(e.pointerId);pollPads();});
+ const release=e=>{e.preventDefault();touchDirections.delete(direction);updateTouchDirection();pollPads();};
+ button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);button.addEventListener('lostpointercapture',release);
+});
+document.querySelectorAll('.touch-fire button').forEach(button=>{
+ const which=button.dataset.fire==='2'?'fire2':'fire';
+ button.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();touchJoy[which]=1;button.setPointerCapture(e.pointerId);pollPads();});
+ const release=e=>{e.preventDefault();touchJoy[which]=0;pollPads();};
+ button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);button.addEventListener('lostpointercapture',release);
+});
+let pendingVideoPTS=0,frameNeedsPresent=false,presentDirty=null;
+function updateVideoPacketRate(){const now=performance.now();if(!videoPacketWindowStart)videoPacketWindowStart=now;if(now-videoPacketWindowStart>=1000){state.textContent='video '+(videoPacketsInWindow*1000/(now-videoPacketWindowStart)).toFixed(1)+' fps';videoPacketsInWindow=0;videoPacketWindowStart=now;}}
+function renderPixels(x0=0,y0=0,x1=FRAME_WIDTH-1,y1=FRAME_HEIGHT-1){
+ x0=Math.max(0,Math.min(FRAME_WIDTH-1,x0));x1=Math.max(0,Math.min(FRAME_WIDTH-1,x1));y0=Math.max(0,Math.min(FRAME_HEIGHT-1,y0));y1=Math.max(0,Math.min(FRAME_HEIGHT-1,y1));
+ if(x1<x0||y1<y0)return;
+ const rgba=frameImage.data;
+ for(let y=y0;y<=y1;y++){
+  const field=rowField[y]&1,paletteOffset=y*paletteEntries*4,ham8=paletteEntries===256&&rowPalettes[paletteOffset+1023]===253,ham6=paletteEntries===64&&rowPalettes[paletteOffset+255]===254,ham=ham8||ham6;
+  let hr=rowPalettes[paletteOffset],hg=rowPalettes[paletteOffset+1],hb=rowPalettes[paletteOffset+2];
+  for(let x=0;x<=x1;x++){
+   const i=y*FRAME_WIDTH+x,q=i*4;
+   if(ham){const code=pixels[i],bits=ham8?6:4,v=code&(ham8?63:15),cmd=code>>bits,d=hamDataValue(code,ham8);if(cmd===0){const p=paletteOffset+v*4;hr=rowPalettes[p];hg=rowPalettes[p+1];hb=rowPalettes[p+2]}else if(cmd===1)hb=d;else if(cmd===2)hr=d;else hg=d;if(x>=x0){rgba[q]=hr;rgba[q+1]=hg;rgba[q+2]=hb;rgba[q+3]=255}}
+   else if(x>=x0){const p=paletteOffset+pixels[i]*4;rgba[q]=rowPalettes[p];rgba[q+1]=rowPalettes[p+1];rgba[q+2]=rowPalettes[p+2];rgba[q+3]=255}
+  }
+ }
+ if(presentDirty){presentDirty.x0=Math.min(presentDirty.x0,x0);presentDirty.y0=Math.min(presentDirty.y0,y0);presentDirty.x1=Math.max(presentDirty.x1,x1);presentDirty.y1=Math.max(presentDirty.y1,y1)}else presentDirty={x0,y0,x1,y1};
+ frameNeedsPresent=true;
+}
+function presentVideo(){
+ updateVideoPacketRate();
+ if(frameNeedsPresent){
+  let due=true;
+  if(audioContext&&audioBaseSample!==null){
+   if(audioContext.state!=='running'){
+    // Safari can suspend Web Audio when the tab loses focus. Never let its
+    // frozen clock stop the live picture; the next audio packet re-anchors.
+    audioBaseSample=null;audioBaseTime=0;
+   }else{
+    const sampleOffset=(pendingVideoPTS-audioBaseSample)/44100;
+    const target=audioBaseTime+sampleOffset,lead=target-audioContext.currentTime;
+    if(lead>.08){
+     // Keep normal A/V synchronization for small scheduling differences, but
+     // recover immediately if emulation or a suspended tab moved audio far
+     // ahead of Safari's wall clock.
+     audioBaseTime=audioContext.currentTime+.02-sampleOffset;due=false;
+    }else due=audioContext.currentTime>=target;
+   }
+  }
+  if(due){const d=presentDirty||{x0:0,y0:0,x1:FRAME_WIDTH-1,y1:FRAME_HEIGHT-1};sourceContext.putImageData(frameImage,0,0,d.x0,d.y0,d.x1-d.x0+1,d.y1-d.y0+1);context.fillStyle='#000';context.fillRect(0,0,OUTPUT_WIDTH,OUTPUT_HEIGHT);/* Render to a 960x540 backing surface, then let the browser compositor scale it into the 1080p 16:9 viewport. Keep the Amiga picture centered at 4:3. */const picture=amigaOutputRect(OUTPUT_WIDTH,OUTPUT_HEIGHT);context.drawImage(sourceFrame,0,activeTop,FRAME_WIDTH,activeHeight,picture.x,picture.y,picture.width,picture.height);presentDirty=null;frameNeedsPresent=false;}
+ }
+ requestAnimationFrame(presentVideo);
+}
+requestAnimationFrame(presentVideo);
+function decodeStreamPacket(b){
+ if(b.length<12)throw Error('short stream packet');
+ const v=new DataView(b.buffer,b.byteOffset,b.byteLength),type=b[0];
+ if(type===3)return;
+ if(type===2){
+  const count=v.getUint16(2,false),first=v.getUint32(4,false)*4294967296+v.getUint32(8,false);
+  if(!audioContext||!count||b.length!==12+count*4)return;
+  if(audioBaseSample===null){audioBaseSample=first;audioBaseTime=audioContext.currentTime+.14;}
+  const a=audioContext.createBuffer(2,count,44100),left=a.getChannelData(0),right=a.getChannelData(1),view=new DataView(b.buffer,b.byteOffset,b.byteLength);
+  for(let i=0;i<count;i++){left[i]=view.getInt16(12+i*4,true)/32768;right[i]=view.getInt16(14+i*4,true)/32768;}
+  const source=audioContext.createBufferSource();source.buffer=a;source.connect(audioContext.destination);
+  const pts=audioBaseTime+(first-audioBaseSample)/44100;
+  source.start(Math.max(pts,audioContext.currentTime+.01));return;
+ }
+ if(type!==1||b.length<20)throw Error('unknown stream packet');
+ const flags=b[1],seq=v.getUint32(4,false),packetPaletteEntries=streamPaletteCount(v);pendingVideoPTS=v.getUint32(8,false)*4294967296+v.getUint32(12,false);
+ if(packetPaletteEntries!==paletteEntries&&!(flags&2))throw Error('palette size changed without palette update');
+ let offset=20;const raster=parseActiveRasterMetadata(v,flags);if(raster){setActiveViewport(raster.top,raster.height);offset=28;}
+ if(flags&2){const paletteBytes=packetPaletteEntries*8;if(offset+paletteBytes>b.length)throw Error('short palette');palettes.fill(0);palettes.set(b.subarray(offset,offset+paletteBytes));paletteEntries=packetPaletteEntries;offset+=paletteBytes;}
+ if(flags&4){if(offset+FRAME_HEIGHT>b.length)throw Error('short row map');rowField.set(b.subarray(offset,offset+FRAME_HEIGHT));offset+=FRAME_HEIGHT;}
+ if(flags&32){offset=decodeRowPaletteEvents(b,offset,packetPaletteEntries,palettes,rowField,rowPalettes);rowPalettesValid=true;}
+ else if(!rowPalettesValid||(flags&(2|4))){for(let y=0;y<FRAME_HEIGHT;y++){const src=(rowField[y]&1)*packetPaletteEntries*4,dst=y*packetPaletteEntries*4;rowPalettes.set(palettes.subarray(src,src+packetPaletteEntries*4),dst);}}
+ const fullFrame=(flags&1)!==0,paletteChanged=(flags&2)!==0,rowMapChanged=(flags&4)!==0,rowPaletteChanged=(flags&32)!==0;
+ let dirtyX0=FRAME_WIDTH,dirtyY0=FRAME_HEIGHT,dirtyX1=-1,dirtyY1=-1;
+ if(fullFrame){
+  for(let y=0;y<FRAME_HEIGHT;y++){
+   if(offset+2>b.length)throw Error('short row descriptor');
+   const n=v.getUint16(offset,false);offset+=2;const raw=(n&0x8000)!==0,len=n&0x7fff,base=y*FRAME_WIDTH;
+   if(raw){if(len!==FRAME_WIDTH||offset+len>b.length)throw Error('bad raw row');pixels.set(b.subarray(offset,offset+len),base);offset+=len;continue;}
+   if(!len||(len&1)||offset+len>b.length)throw Error('bad RLE row');
+   let x=0,end=offset+len;while(offset<end){const run=b[offset++],value=b[offset++];if(!run||x+run>FRAME_WIDTH)throw Error('bad RLE run');pixels.fill(value,base+x,base+x+run);x+=run;}if(x!==FRAME_WIDTH)throw Error('bad row width');
+  }
+ }else{
+  const runs=v.getUint32(16,false);
+  for(let i=0;i<runs;i++){if(offset+6>b.length)throw Error('short delta run');const at=v.getUint32(offset,false),len=v.getUint16(offset+4,false);offset+=6;if(!len||at+len>pixels.length||offset+len>b.length)throw Error('bad delta run');pixels.set(b.subarray(offset,offset+len),at);offset+=len;const firstY=Math.floor(at/FRAME_WIDTH),lastY=Math.floor((at+len-1)/FRAME_WIDTH);dirtyY0=Math.min(dirtyY0,firstY);dirtyY1=Math.max(dirtyY1,lastY);if(firstY===lastY){dirtyX0=Math.min(dirtyX0,at%FRAME_WIDTH);dirtyX1=Math.max(dirtyX1,(at+len-1)%FRAME_WIDTH)}else{dirtyX0=0;dirtyX1=FRAME_WIDTH-1}}
+ }
+ if(offset!==b.length)throw Error('stream packet length');
+ if(fullFrame||paletteChanged||rowMapChanged||rowPaletteChanged)renderPixels();else if(dirtyX1>=dirtyX0&&dirtyY1>=dirtyY0)renderPixels(dirtyX0,dirtyY0,dirtyX1,dirtyY1);
+ videoPacketsInWindow++;
+}
+async function legacyRefresh(){
+ try{
+  const r=await fetch('/frame.rle',{cache:'no-store'});if(!r.ok)throw Error(r.status);const b=new Uint8Array(await r.arrayBuffer());
+  const paletteBytes=512,fieldOffset=paletteBytes,descriptorOffset=fieldOffset+FRAME_HEIGHT,headerBytes=descriptorOffset+FRAME_HEIGHT*2;
+  if(b.length<headerBytes)throw Error('short legacy frame');paletteEntries=64;palettes.set(b.subarray(0,paletteBytes));rowField.set(b.subarray(fieldOffset,fieldOffset+FRAME_HEIGHT));for(let y=0;y<FRAME_HEIGHT;y++){const src=(rowField[y]&1)*256;rowPalettes.set(palettes.subarray(src,src+256),y*256);}rowPalettesValid=true;let source=headerBytes;
+  for(let y=0;y<FRAME_HEIGHT;y++){const d=descriptorOffset+y*2,n=(b[d]<<8)|b[d+1],raw=(n&0x8000)!==0,len=n&0x7fff,base=y*FRAME_WIDTH;if(raw){if(len!==FRAME_WIDTH||source+len>b.length)throw Error('raw row');pixels.set(b.subarray(source,source+len),base);source+=len;continue;}if(!len||(len&1)||source+len>b.length)throw Error('RLE row');let x=0,end=source+len;while(source<end){const run=b[source++],value=b[source++];if(!run||x+run>FRAME_WIDTH)throw Error('RLE run');pixels.fill(value,base+x,base+x+run);x+=run;}if(x!==FRAME_WIDTH)throw Error('row width');}
+  if(source!==b.length)throw Error('frame length');renderPixels();
+ }catch(e){state.textContent='video error: '+(e&&e.message?e.message:String(e));}
+ setTimeout(legacyRefresh,150);
+}
+function delay(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
+async function runAVStream(){
+ while(true){
+  const controller=new AbortController();audioBaseSample=null;audioBaseTime=0;
+  try{
+   const url=window.location.protocol+'//'+window.location.hostname+':8081/video.stream?audio=1';const response=await fetch(url,{cache:'no-store',signal:controller.signal});
+   if(!response.ok)throw Error('stream HTTP '+response.status);
+   if(!response.body||!response.body.getReader){state.textContent='stream unsupported; using frame polling';legacyRefresh();return;}
+   state.textContent='stream connected';const reader=response.body.getReader();let pending=new Uint8Array(65536),start=0,end=0;
+   for(;;){const result=await reader.read();if(result.done)throw Error('stream ended');const chunk=result.value;
+    if(end+chunk.length>pending.length&&start){pending.copyWithin(0,start,end);end-=start;start=0;}
+    if(end+chunk.length>pending.length){let size=pending.length;while(size<end+chunk.length)size*=2;const grown=new Uint8Array(size);grown.set(pending.subarray(start,end));end-=start;start=0;pending=grown;}
+    pending.set(chunk,end);end+=chunk.length;
+    while(end-start>=4){const n=(pending[start]*0x1000000+(pending[start+1]<<16)+(pending[start+2]<<8)+pending[start+3])>>>0;if(n<12||n>900000)throw Error('invalid frame size '+n);if(end-start<n+4)break;decodeStreamPacket(pending.subarray(start+4,start+4+n));start+=n+4;}
+    if(start===end)start=end=0;
+   }
+  }catch(e){if(e&&e.name==='AbortError')continue;state.textContent='stream reconnect: '+(e&&e.message?e.message:String(e));await delay(500);}
+ }
+}
+runAVStream();
+const audioStatus=document.querySelector('#audio-status');
+async function unlockAudioPlayback(){
+ try{
+  const AudioCtor=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtor)throw Error('Web Audio unavailable');
+  if(!audioContext){
+   audioContext=new AudioCtor({sampleRate:44100});
+   audioContext.addEventListener('statechange',()=>{
+    audioStatus.textContent=audioContext.state==='running'
+     ?'Audio on · synchronized with video'
+     :'Audio paused · tap, click, or press a key to resume';
+   });
+  }
+  if(audioContext.state!=='running'){
+   await audioContext.resume();
+   // Discard packets accumulated while autoplay was locked. The next live
+   // packet establishes a fresh audio sample and video presentation anchor.
+   audioBaseSample=null;audioBaseTime=0;
+  }
+  audioStatus.textContent='Audio on · synchronized with video';
+ }catch(e){audioStatus.textContent='Audio playback is locked · tap or press a key to retry';}
+}
+window.addEventListener('pointerdown',()=>void unlockAudioPlayback(),{capture:true,passive:true});
+window.addEventListener('keydown',()=>void unlockAudioPlayback(),{capture:true});
+window.addEventListener('touchend',()=>void unlockAudioPlayback(),{capture:true,passive:true});
+document.querySelector('#full').onclick=()=>{const screen=document.querySelector('.screen');if(screen.requestFullscreen)screen.requestFullscreen();else if(screen.webkitRequestFullscreen)screen.webkitRequestFullscreen();};
+function axis(p,stick,negative,positive){let a=p&&p.axes&&p.axes[stick]||0;let d=p&&p.buttons||[];if(d[negative]&&d[negative].pressed)return -1;if(d[positive]&&d[positive].pressed)return 1;return a<-.35?-1:a>.35?1:0}
+const neutralInput='j0x=0&j0y=0&j0f=0&j0f2=0&j1x=0&j1y=0&j1f=0&j1f2=0&mx=0&my=0&mb1=0&mb2=0';
+const inputStateFields=['j0x','j0y','j0f','j0f2','j1x','j1y','j1f','j1f2','mb1','mb2'];
+function inputPacket(body){const values=new URLSearchParams(body);return {body,digital:inputStateFields.map(name=>values.get(name)||'0').join(',')}}
+function enqueueInput(body){const packet=inputPacket(body),tail=inputQueue[inputQueue.length-1];if(tail&&tail.digital===packet.digital){const oldValues=new URLSearchParams(tail.body),newValues=new URLSearchParams(body);for(const name of inputStateFields)oldValues.set(name,newValues.get(name)||'0');for(const name of ['mx','my']){const sum=(parseInt(oldValues.get(name)||'0',10)||0)+(parseInt(newValues.get(name)||'0',10)||0);oldValues.set(name,String(Math.max(-127,Math.min(127,sum))))}tail.body=oldValues.toString()}else inputQueue.push(packet);flushInput()}
+async function flushInput(){if(inputBusy||!inputQueue.length)return;inputBusy=true;const packet=inputQueue.shift(),epoch=inputEpoch;try{const r=await fetch('/input',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:packet.body,cache:'no-store'});if(!r.ok)throw Error(r.status)}catch(e){if(epoch===inputEpoch)inputQueue.unshift(packet);if(!retryTimer)retryTimer=setTimeout(()=>{retryTimer=0;flushInput()},250)}finally{inputBusy=false;if(inputQueue.length&&!retryTimer)Promise.resolve().then(flushInput)}}
+function sendInput(body){if(body===lastInput)return;lastInput=body;enqueueInput(body)}
+let mouseDX=0,mouseDY=0,mouseLeft=false,mouseRight=false;const pointerPositions=new Map();
+frame.addEventListener('click',e=>{frame.focus();if(e.pointerType==='mouse'&&document.pointerLockElement!==frame&&frame.requestPointerLock)frame.requestPointerLock()});
+frame.addEventListener('pointermove',e=>{const previous=pointerPositions.get(e.pointerId),pictureWidth=Math.max(1,frame.clientWidth*.75),pictureHeight=Math.max(1,frame.clientHeight);if(document.pointerLockElement===frame){mouseDX+=(Number(e.movementX)||0)*320/pictureWidth;mouseDY+=(Number(e.movementY)||0)*activeHeight/pictureHeight;}else if(previous){mouseDX+=(e.clientX-previous.x)*320/pictureWidth;mouseDY+=(e.clientY-previous.y)*activeHeight/pictureHeight;}else if(e.pointerType==='mouse'&&e.target!==frame)return;pointerPositions.set(e.pointerId,{x:e.clientX,y:e.clientY});});
+frame.addEventListener('pointerdown',e=>{frame.focus();pointerPositions.set(e.pointerId,{x:e.clientX,y:e.clientY});if(e.pointerType==='touch'){if(!mouseLeft)mouseLeft=true;else mouseRight=true;}else{if(e.button===0)mouseLeft=true;if(e.button===2)mouseRight=true;}try{frame.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();pollPads()});
+function releasePointer(e){pointerPositions.delete(e.pointerId);if(e.pointerType==='touch'){mouseLeft=pointerPositions.size>0;mouseRight=pointerPositions.size>1;}else{if(e.button===0)mouseLeft=false;if(e.button===2)mouseRight=false;}pollPads()}
+frame.addEventListener('pointerup',releasePointer);frame.addEventListener('pointercancel',releasePointer);window.addEventListener('pointerup',releasePointer);
+frame.addEventListener('contextmenu',e=>e.preventDefault());
+const keyCodes={Backquote:0x00,Digit1:0x01,Digit2:0x02,Digit3:0x03,Digit4:0x04,Digit5:0x05,Digit6:0x06,Digit7:0x07,Digit8:0x08,Digit9:0x09,Digit0:0x0a,Minus:0x0b,Equal:0x0c,Backslash:0x0d,KeyQ:0x10,KeyW:0x11,KeyE:0x12,KeyR:0x13,KeyT:0x14,KeyY:0x15,KeyU:0x16,KeyI:0x17,KeyO:0x18,KeyP:0x19,BracketLeft:0x1a,BracketRight:0x1b,KeyA:0x20,KeyS:0x21,KeyD:0x22,KeyF:0x23,KeyG:0x24,KeyH:0x25,KeyJ:0x26,KeyK:0x27,KeyL:0x28,Semicolon:0x29,Quote:0x2a,IntlBackslash:0x2b,KeyZ:0x30,KeyX:0x31,KeyC:0x32,KeyV:0x33,KeyB:0x34,KeyN:0x35,KeyM:0x36,Comma:0x37,Period:0x38,Slash:0x39,Space:0x40,Backspace:0x41,Tab:0x42,NumpadEnter:0x43,Enter:0x44,Escape:0x45,Delete:0x46,ArrowUp:0x4c,ArrowDown:0x4d,ArrowRight:0x4e,ArrowLeft:0x4f,F1:0x50,F2:0x51,F3:0x52,F4:0x53,F5:0x54,F6:0x55,F7:0x56,F8:0x57,F9:0x58,F10:0x59,ShiftLeft:0x60,ShiftRight:0x61,CapsLock:0x62,ControlLeft:0x63,ControlRight:0x63,AltLeft:0x64,AltRight:0x65,MetaLeft:0x66,MetaRight:0x67,Numpad0:0x0f,Numpad1:0x1d,Numpad2:0x1e,Numpad3:0x1f,Numpad4:0x2d,Numpad5:0x2e,Numpad6:0x2f,Numpad7:0x3d,Numpad8:0x3e,Numpad9:0x3f,NumpadDecimal:0x3c,NumpadAdd:0x5e,NumpadSubtract:0x4a,NumpadMultiply:0x5d,NumpadDivide:0x5c};
+let keyQueue=[],keyBusy=false,keyRetry=0;const heldKeys=new Map();
+function keyPost(code,down){return `key=${code}&down=${down?1:0}`}
+function sendKey(code,down){keyQueue.push(keyPost(code,down));flushKeys()}
+async function flushKeys(){if(keyBusy||!keyQueue.length)return;keyBusy=true;const body=keyQueue.shift();try{const r=await fetch('/key',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body,cache:'no-store'});if(!r.ok)throw Error(r.status)}catch(e){keyQueue.unshift(body);if(!keyRetry)keyRetry=setTimeout(()=>{keyRetry=0;flushKeys()},250)}finally{keyBusy=false;if(keyQueue.length&&!keyRetry)Promise.resolve().then(flushKeys)}}
+function editable(target){return target instanceof HTMLElement&&(target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))}
+window.addEventListener('keydown',e=>{if(editable(e.target))return;const code=keyCodes[e.code];if(code===undefined||heldKeys.has(e.code))return;heldKeys.set(e.code,code);sendKey(code,true);if(document.activeElement===frame||document.fullscreenElement)e.preventDefault()});
+window.addEventListener('keyup',e=>{const code=heldKeys.get(e.code);if(code===undefined)return;heldKeys.delete(e.code);sendKey(code,false);if(document.activeElement===frame||document.fullscreenElement)e.preventDefault()});
+function schedulePads(delay){clearTimeout(padTimer);padTimer=setTimeout(pollPads,delay)}
+function pollPads(){if(document.hidden){schedulePads(250);return}let p=[];try{p=Array.from(navigator.getGamepads?navigator.getGamepads():[]).filter(Boolean)}catch(e){pad.textContent='Controller access is blocked by this browser';schedulePads(250);return}pad.textContent=`Keyboard ready · click display for mouse capture${p.length?' · '+p.slice(0,2).map((g,i)=>`${i+1}: ${g.id.slice(0,36)}`).join(' · '):' · pair a PS4/PS5 controller for gamepad input'}`;let fields=[];for(let i=0;i<2;i++){let g=p[i],port=1-i,touch=i===0&&!g;fields.push(`j${port}x=${g?axis(g,0,14,15):(touch?touchJoy.x:0)}`,`j${port}y=${g?axis(g,1,12,13):(touch?touchJoy.y:0)}`,`j${port}f=${g?((((g.buttons[0]&&g.buttons[0].pressed))||((g.buttons[7]&&g.buttons[7].pressed)))?1:0):(touch?touchJoy.fire:0)}`,`j${port}f2=${g?((((g.buttons[1]&&g.buttons[1].pressed))||((g.buttons[6]&&g.buttons[6].pressed)))?1:0):(touch?touchJoy.fire2:0)}`)}const mx=Math.max(-127,Math.min(127,Math.trunc(mouseDX))),my=Math.max(-127,Math.min(127,Math.trunc(mouseDY)));fields.push(`mx=${mx}`,`my=${my}`,`mb1=${mouseLeft?1:0}`,`mb2=${mouseRight?1:0}`);mouseDX-=mx;mouseDY-=my;sendInput(fields.join('&'));schedulePads(16)}
+function releaseAll(){mouseDX=mouseDY=0;pointerPositions.clear();touchDirections.clear();updateTouchDirection();touchJoy.fire=touchJoy.fire2=0;mouseLeft=mouseRight=false;inputEpoch++;inputQueue.length=0;lastInput=neutralInput;if(inputBusy)enqueueInput(neutralInput);else if(!(navigator.sendBeacon&&navigator.sendBeacon('/input',new URLSearchParams(neutralInput))))enqueueInput(neutralInput);for(const [code,key] of heldKeys){if(navigator.sendBeacon)navigator.sendBeacon('/key',new URLSearchParams(keyPost(key,false)));else sendKey(key,false)}heldKeys.clear()}
+window.addEventListener('blur',releaseAll);window.addEventListener('pagehide',releaseAll);document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll();else schedulePads(0)});pollPads();
+</script>
+</html>

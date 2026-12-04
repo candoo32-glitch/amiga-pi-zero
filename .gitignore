@@ -1,0 +1,39 @@
+# Build output and generated artifacts
+.build-tmp/
+artifacts/
+emulator/build/
+emulator/build-zero2/
+__pycache__/
+*.py[cod]
+
+# Firmware and generated images
+*.img
+*.img.xz
+*.elf
+*.o
+*.d
+*.lst
+*.map
+*.adf
+*.ADF
+*.rom
+*.ROM
+*.bin
+*.bmp
+*.png
+*.dtb
+*.dat
+*.blob
+
+# Generated browser/catalog headers
+emulator/pi/index.h
+emulator/pi/disk_catalog.h
+emulator/pi-zero2/index.h
+emulator/pi-zero2/disk_catalog.h
+
+# Local configuration and media
+boot-assets-current/
+boot-assets-zero2/
+boot-assets/wpa_supplicant.conf
+media/
+amiga-asset-server/amiga_asset_server
